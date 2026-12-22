@@ -11,7 +11,10 @@ for (const mode of ['Original', 'Modern', 'Mono']) {
       await expect(screen).toHaveAttribute('data-fx', String(fx));
       await page.mouse.move(0,0);
       await page.evaluate(() => document.fonts.ready);
-      await expect(screen).toHaveScreenshot(mode+'-'+fx+'.png');
+      // Сглаживание системного шрифта немного различается между версиями macOS.
+      await expect(screen).toHaveScreenshot(mode+'-'+fx+'.png', {
+        maxDiffPixels: mode === 'Original' ? 0 : 50,
+      });
     });
   }
 }
