@@ -6,6 +6,11 @@ import '../example/lib/main.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  final previous = goldenFileComparator;
+  if (previous is LocalFileComparator) {
+    goldenFileComparator = _CatalogComparator(previous.basedir);
+    tearDownAll(() => goldenFileComparator = previous);
+  }
   setUpAll(() async {
     final font = FontLoader('packages/signal_ui/Oswald')
       ..addFont(rootBundle.load('fonts/Oswald.ttf'));
@@ -47,5 +52,29 @@ void main() {
         expect(tester.widget<SignalMeter>(find.byType(SignalMeter)).value, .25);
       });
     }
+  }
+}
+
+// В Original растеризация Oswald на macOS различается между машинами.
+class _CatalogComparator extends LocalFileComparator {
+  _CatalogComparator(Uri directory)
+    : super(directory.resolve('catalog_test.dart'));
+
+  @override
+  Future<bool> compare(Uint8List imageBytes, Uri golden) async {
+    final tolerance = switch (golden.pathSegments.last) {
+      'original-true.png' => 0.0014,
+      'original-false.png' => 0.0006,
+      _ => 0.0,
+    };
+    if (tolerance > 0) {
+      final result = await GoldenFileComparator.compareLists(
+        imageBytes,
+        await getGoldenBytes(golden),
+      );
+      result.dispose();
+      if (result.diffPercent <= tolerance) return true;
+    }
+    return super.compare(imageBytes, golden);
   }
 }

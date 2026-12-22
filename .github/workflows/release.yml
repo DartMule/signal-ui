@@ -12,8 +12,8 @@ jobs:
   verify:
     runs-on: macos-15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
       - run: node packages/tokens/generate.mjs && git diff --exit-code
@@ -25,7 +25,7 @@ jobs:
           npm run visual
           npm pack --dry-run
           npm run catalog
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: signal-ui-catalog
           path: packages/signal-react/catalog
@@ -39,6 +39,14 @@ jobs:
           flutter test --concurrency=1
           flutter pub publish --dry-run
 
+      - uses: actions/upload-artifact@v5
+        if: failure()
+        with:
+          name: visual-diffs
+          path: |
+            packages/signal_ui/test/failures
+            packages/signal-react/test-results
+
   npm:
     needs: verify
     if: startsWith(github.ref, 'refs/tags/react-v')
@@ -47,8 +55,8 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
       - working-directory: packages/signal-react
@@ -65,7 +73,7 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.44.9'
