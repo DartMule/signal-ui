@@ -1,0 +1,5 @@
+.dart_tool/
+pubspec.lock
+build/
+test/goldens/
+test/catalog_test.dart

@@ -1,0 +1,10 @@
+{
+  "display": "Oswald",
+  "glowRadius": 14,
+  "glowOpacity": 0.15,
+  "themes": {
+    "original": {"bg":"060405","surface":"12090a","accent":"f08724","ink":"f4e8dc","secondary":"5ee39b","error":"ff6954","border":"8a4d18","radius":0},
+    "modern": {"bg":"0d1017","surface":"1a1f2b","accent":"facc45","ink":"fafafa","secondary":"80dbc4","error":"ff7979","border":"48484c","radius":14},
+    "mono": {"bg":"101010","surface":"1e1e1e","accent":"fafafa","ink":"eeeeee","secondary":"cccccc","error":"ffffff","border":"505050","radius":3}
+  }
+}

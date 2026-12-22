@@ -1,0 +1,35 @@
+/* Создано tokens/generate.mjs */
+[data-signal] {
+  --signal-display: SignalOswald;
+  --signal-glow: 0 0 14px color-mix(in srgb, var(--signal-accent) 15%, transparent);
+}
+[data-signal="original"] {
+  --signal-bg: #060405;
+  --signal-surface: #12090a;
+  --signal-accent: #f08724;
+  --signal-ink: #f4e8dc;
+  --signal-secondary: #5ee39b;
+  --signal-error: #ff6954;
+  --signal-border: #8a4d18;
+  --signal-radius: 0px;
+}
+[data-signal="modern"] {
+  --signal-bg: #0d1017;
+  --signal-surface: #1a1f2b;
+  --signal-accent: #facc45;
+  --signal-ink: #fafafa;
+  --signal-secondary: #80dbc4;
+  --signal-error: #ff7979;
+  --signal-border: #48484c;
+  --signal-radius: 14px;
+}
+[data-signal="mono"] {
+  --signal-bg: #101010;
+  --signal-surface: #1e1e1e;
+  --signal-accent: #fafafa;
+  --signal-ink: #eeeeee;
+  --signal-secondary: #cccccc;
+  --signal-error: #ffffff;
+  --signal-border: #505050;
+  --signal-radius: 3px;
+}

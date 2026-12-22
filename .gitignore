@@ -1,0 +1,5 @@
+node_modules/
+.fvm/
+.DS_Store
+test-results/
+failures/

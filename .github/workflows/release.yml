@@ -1,0 +1,77 @@
+name: Signal UI
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['flutter-v*', 'react-v*']
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node packages/tokens/generate.mjs && git diff --exit-code
+      - working-directory: packages/signal-react
+        run: |
+          npm ci
+          npm test
+          npx playwright install chromium --only-shell
+          npm run visual
+          npm pack --dry-run
+          npm run catalog
+      - uses: actions/upload-artifact@v4
+        with:
+          name: signal-ui-catalog
+          path: packages/signal-react/catalog
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.9'
+      - working-directory: packages/signal_ui
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test --concurrency=1
+          flutter pub publish --dry-run
+
+  npm:
+    needs: verify
+    if: startsWith(github.ref, 'refs/tags/react-v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - working-directory: packages/signal-react
+        run: |
+          test "$GITHUB_REF_NAME" = "react-v$(node -p "require('./package.json').version")"
+          npm ci
+          npm publish --access public
+
+  pub:
+    needs: verify
+    if: startsWith(github.ref, 'refs/tags/flutter-v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.9'
+      - uses: dart-lang/setup-dart@v1
+      - working-directory: packages/signal_ui
+        run: |
+          test "$GITHUB_REF_NAME" = "flutter-v$(awk '/^version:/ {print $2}' pubspec.yaml)"
+          flutter pub get
+          flutter pub publish --force
